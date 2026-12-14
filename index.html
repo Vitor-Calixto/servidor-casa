@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servidor Casa: um homelab feito com peças de 2008</title>
+<meta name="description" content="Servidor caseiro com Debian 13, Docker, VPN WireGuard e DNS com AdGuard Home, rodando num Core 2 Quad de 2008. Do zero ao ar, com tudo documentado.">
+<meta name="claude:search" content="Landing page do projeto Servidor Casa, de Vitor Calixto: homelab em hardware de 2008 com Debian 13, CasaOS, Docker Compose, WireGuard, AdGuard Home e automação de mídia, com script de instalação e documentação.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#topo"><span class="led" aria-hidden="true"></span>Servidor Casa</a>
+    <nav aria-label="Seções">
+      <a href="#faz">O que faz</a>
+      <a href="#como">Como funciona</a>
+      <a href="#construcao">Construção</a>
+      <a href="#operacao">Em operação</a>
+    </nav>
+    <a class="btn primary" href="https://github.com/Vitor-Calixto">GitHub</a>
+  </div>
+</header>
+
+<main id="topo">
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Homelab · Debian 13 · Docker</span>
+      <h1>Um servidor de verdade, feito com <em>peças de 2008</em>.</h1>
+      <p class="sub">Biblioteca de mídia automatizada, DNS que limpa a internet da casa inteira e downloads isolados por VPN. Tudo num Core 2 Quad que estava parado numa caixa.</p>
+      <div class="cta">
+        <a class="btn primary" href="#como">Ver como funciona</a>
+        <a class="btn" href="#construcao">Ver a construção</a>
+      </div>
+    </div>
+    <aside class="board" aria-label="Painel de serviços de exemplo">
+      <header><span>servidor-casa</span><span>10 serviços</span></header>
+      <ul>
+        <li><span class="dot"></span>Jellyfin<span>mídia</span></li>
+        <li><span class="dot"></span>Seerr<span>pedidos</span></li>
+        <li><span class="dot"></span>Radarr · Sonarr · Lidarr<span>automação</span></li>
+        <li><span class="dot"></span>Prowlarr<span>fontes</span></li>
+        <li><span class="dot"></span>gluetun<span>VPN</span></li>
+        <li><span class="dot"></span>AdGuard Home<span>DNS</span></li>
+        <li><span class="dot"></span>Homepage<span>painel</span></li>
+      </ul>
+      <footer>docker compose up -d → tudo no ar</footer>
+    </aside>
+  </div>
+</section>
+
+<div class="numbers">
+  <div class="wrap">
+    <div class="num"><b>10</b><span>serviços em Docker Compose</span></div>
+    <div class="num"><b>~57%</b><span>das consultas DNS da rede bloqueadas</span></div>
+    <div class="num"><b>1</b><span>script Bash recria tudo do zero</span></div>
+    <div class="num"><b>2008</b><span>ano da placa-mãe que sustenta isso</span></div>
+  </div>
+</div>
+
+<section id="faz">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">O que ele faz</span>
+      <h2>Quatro problemas resolvidos num aparelho só.</h2>
+      <p>Cada parte nasceu de uma necessidade real da casa e virou um serviço documentado.</p>
+    </div>
+    <div class="feat">
+      <article class="card a">
+        <span class="tag">Mídia</span>
+        <h3>Biblioteca que se organiza sozinha</h3>
+        <p>Alguém pede um filme ou série na interface. O sistema escolhe a melhor versão, dá preferência a áudio em português, organiza os arquivos por hardlink (sem copiar) e o Jellyfin mostra em qualquer tela da casa.</p>
+      </article>
+      <article class="card b">
+        <span class="tag">DNS</span>
+        <h3>Internet sem anúncios</h3>
+        <p>O AdGuard Home filtra anúncios e rastreadores em todos os aparelhos, sem instalar nada neles.</p>
+      </article>
+      <article class="card c">
+        <span class="tag">Rede</span>
+        <h3>Isolado por VPN</h3>
+        <p>O cliente de download só tem rede pelo túnel WireGuard. Se a VPN cair, ele fica sem internet.</p>
+      </article>
+      <article class="card d">
+        <div>
+          <span class="tag">Resiliência</span>
+          <h3>Volta sozinho depois de uma queda</h3>
+          <p>Um timer do systemd confere a stack a cada 5 minutos e reinicia o que ficou sem rede. O kernel reinicia sozinho se travar.</p>
+        </div>
+<pre><span class="m"># media-heal.timer</span>
+<span class="k">OnBootSec</span>=1min
+<span class="k">OnUnitActiveSec</span>=5min
+<span class="m"># kernel</span>
+<span class="k">kernel.panic</span>=10</pre>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="como" style="background:var(--bg2);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Como funciona</span>
+      <h2>Duas camadas independentes no mesmo servidor.</h2>
+      <p>Os destaques em âmbar são as decisões de projeto: o único DNS da casa e a saída obrigatória pela VPN.</p>
+    </div>
+    <div class="flows">
+      <div class="lane">
+        <h3>Camada de rede</h3>
+        <ol class="steps">
+          <li><b>Aparelho</b><span>Celular, PC, TV</span></li>
+          <li><b>Roteador</b><span>DHCP entrega o DNS do servidor</span></li>
+          <li class="hl"><b>AdGuard Home</b><span>Filtra e resolve</span></li>
+          <li><b>DoH</b><span>Upstreams em paralelo</span></li>
+          <li><b>Internet</b><span>Resposta ou 0.0.0.0</span></li>
+        </ol>
+      </div>
+      <div class="lane">
+        <h3>Camada de aplicações</h3>
+        <ol class="steps">
+          <li><b>Seerr</b><span>Pedido do usuário</span></li>
+          <li><b>Radarr · Sonarr</b><span>Escolhem a versão</span></li>
+          <li class="hl"><b>Download</b><span>Só dentro da VPN (gluetun)</span></li>
+          <li><b>/data</b><span>Importação por hardlink</span></li>
+          <li><b>Jellyfin</b><span>Reprodução em qualquer tela</span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="construcao" class="build">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Construção</span>
+      <h2>Da bancada ao primeiro login.</h2>
+      <p>O projeto começou com o que havia disponível, e o hardware moldou várias decisões.</p>
+    </div>
+    <ol class="timeline">
+      <li>
+        <div class="txt">
+          <span class="when">Fase 1 · Peças</span>
+          <h3>Hardware que sobrou</h3>
+          <p>Placa Gigabyte GA-EQ45M-S2, Core 2 Quad Q6600, fonte de 300 W e HDs reaproveitados. A fonte tem só dois conectores SATA, o que já definiu quantos discos cabem.</p>
+        </div>
+        <div class="photos">
+          <img src="img/bancada.jpg" alt="Bancada com peças e HDs" loading="lazy">
+          <img src="img/hds.jpg" alt="HDs de 3,5 e 2,5 polegadas" loading="lazy">
+          <img src="img/fonte-sata.jpg" alt="Cabo SATA da fonte com dois conectores" loading="lazy">
+          <img src="img/nobreak.jpg" alt="Nobreak pesquisado para o servidor" loading="lazy">
+        </div>
+      </li>
+      <li>
+        <div class="txt">
+          <span class="when">Fase 2 · Sistema</span>
+          <h3>Debian 13 sem ambiente gráfico</h3>
+          <p>Pendrive com Ventoy, instalação mínima com SSH e CasaOS por cima para ter painel web e terminal no navegador. Menos pacotes, menos memória gasta.</p>
+        </div>
+        <div class="photos">
+          <img src="img/ventoy.jpg" alt="Menu do Ventoy no boot" loading="lazy">
+          <img src="img/debian-menu.jpg" alt="Instalador do Debian 13" loading="lazy">
+        </div>
+      </li>
+      <li>
+        <div class="txt">
+          <span class="when">Fase 3 · Automação</span>
+          <h3>Um script que recria tudo</h3>
+          <p>O script de provisionamento cria as pastas, gera o Compose, valida a configuração da VPN e deixa os segredos fora do código. Já está na versão 7, depois de várias rodadas de bugs reais.</p>
+        </div>
+        <div class="photos one">
+          <img src="img/casaos-painel.jpg" alt="Painel do CasaOS" loading="lazy">
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="operacao">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Em operação</span>
+      <h2>O DNS da casa, funcionando.</h2>
+      <p>Cerca de 57% das consultas bloqueadas, com estatísticas por aparelho e teste de resolução comprovando o bloqueio.</p>
+    </div>
+    <div class="ops">
+      <figure><img src="img/adguard-funcionando.jpg" alt="Painel do AdGuard com estatísticas" loading="lazy"><figcaption>Painel com as consultas bloqueadas.</figcaption></figure>
+      <figure><img src="img/adguard-clientes.jpg" alt="Consultas por aparelho" loading="lazy"><figcaption>Consultas por aparelho da rede.</figcaption></figure>
+      <figure><img src="img/adguard-nslookup.jpg" alt="Teste de bloqueio com nslookup" loading="lazy"><figcaption>Teste: o domínio de anúncios resolve para 0.0.0.0.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--bg2);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Tecnologias</span>
+      <h2>O que roda por baixo.</h2>
+    </div>
+    <div class="chips">
+      <span>Debian 13</span><span>CasaOS</span><span>Docker Compose</span><span>WireGuard</span><span>gluetun</span><span>AdGuard Home</span><span>Jellyfin</span><span>systemd</span><span>Bash</span><span>DoH</span>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <div class="box">
+      <h2>Quer ver o código e os post-mortems?</h2>
+      <p>O repositório tem o script de instalação e o estudo de caso completo, incluindo o que quebrou e como foi diagnosticado.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/Vitor-Calixto">Abrir no GitHub</a>
+        <a class="btn" href="#topo">Voltar ao topo</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>Servidor Casa · projeto de Vitor Calixto</span>
+    <span>Debian · Docker · WireGuard · AdGuard</span>
+  </div>
+</footer>
+
+</body>
+</html>
