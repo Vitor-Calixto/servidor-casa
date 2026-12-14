@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Servidor Casa: um homelab feito com peças de 2008</title>
-<meta name="description" content="Servidor caseiro com Debian 13, Docker, VPN WireGuard e DNS com AdGuard Home, rodando num Core 2 Quad de 2008. Do zero ao ar, com tudo documentado.">
-<meta name="claude:search" content="Landing page do projeto Servidor Casa, de Vitor Calixto: homelab em hardware de 2008 com Debian 13, CasaOS, Docker Compose, WireGuard, AdGuard Home e automação de mídia, com script de instalação e documentação.">
+<meta name="description" content="Servidor caseiro com Debian 13, Docker, VPN WireGuard e DNS com AdGuard Home, rodando num Core 2 Quad de 2008. Da ISO do Debian ao script media-stack v7, com Immich e Tailscale em uso, incidentes e próximos passos.">
+<meta name="claude:search" content="Landing page detalhada do projeto Servidor Casa, de Vitor Calixto: homelab em hardware de 2008 com ISO do Debian 13, Ventoy, CasaOS, script media-stack v7 para Docker Compose, VPN WireGuard com gluetun, AdGuard Home, recuperação automática, Immich e Tailscale em uso, incidentes e próximos passos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -16,11 +16,16 @@
 <header class="top">
   <div class="wrap">
     <a class="logo" href="#topo"><span class="led" aria-hidden="true"></span>Servidor Casa</a>
-    <nav aria-label="Seções">
+    <nav class="long" aria-label="Seções">
       <a href="#faz">O que faz</a>
       <a href="#como">Como funciona</a>
-      <a href="#construcao">Construção</a>
-      <a href="#operacao">Em operação</a>
+      <a href="#hardware">Hardware</a>
+      <a href="#debian">Debian</a>
+      <a href="#v7">Media-stack v7</a>
+      <a href="#vpn">VPN</a>
+      <a href="#dns">DNS</a>
+      <a href="#roadmap">Immich e Tailscale</a>
+      <a href="#incidentes">Incidentes</a>
     </nav>
     <a class="btn primary" href="https://github.com/Vitor-Calixto">GitHub</a>
   </div>
@@ -33,22 +38,24 @@
     <div>
       <span class="eyebrow">Homelab · Debian 13 · Docker</span>
       <h1>Um servidor de verdade, feito com <em>peças de 2008</em>.</h1>
-      <p class="sub">Biblioteca de mídia automatizada, DNS que limpa a internet da casa inteira e downloads isolados por VPN. Tudo num Core 2 Quad que estava parado numa caixa.</p>
+      <p class="sub">Biblioteca de mídia automatizada, DNS que limpa a internet da casa inteira e downloads isolados por VPN. Tudo num Core 2 Quad que estava parado numa caixa, e tudo documentado: da ISO do Debian ao script que recria a stack.</p>
       <div class="cta">
-        <a class="btn primary" href="#como">Ver como funciona</a>
-        <a class="btn" href="#construcao">Ver a construção</a>
+        <a class="btn primary" href="#debian">Baixar a ISO do Debian</a>
+        <a class="btn" href="#v7">Script media-stack v7</a>
       </div>
     </div>
     <aside class="board" aria-label="Painel de serviços de exemplo">
-      <header><span>servidor-casa</span><span>10 serviços</span></header>
+      <header><span>servidor-casa</span><span>em operação</span></header>
       <ul>
         <li><span class="dot"></span>Jellyfin<span>mídia</span></li>
         <li><span class="dot"></span>Seerr<span>pedidos</span></li>
         <li><span class="dot"></span>Radarr · Sonarr · Lidarr<span>automação</span></li>
         <li><span class="dot"></span>Prowlarr<span>fontes</span></li>
-        <li><span class="dot"></span>gluetun<span>VPN</span></li>
-        <li><span class="dot"></span>AdGuard Home<span>DNS</span></li>
+        <li><span class="dot"></span>qBittorrent + gluetun<span>download na VPN</span></li>
         <li><span class="dot"></span>Homepage<span>painel</span></li>
+        <li><span class="dot"></span>AdGuard Home<span>DNS</span></li>
+        <li><span class="dot"></span>Immich<span>fotos</span></li>
+        <li><span class="dot"></span>Tailscale<span>acesso remoto</span></li>
       </ul>
       <footer>docker compose up -d → tudo no ar</footer>
     </aside>
@@ -57,9 +64,9 @@
 
 <div class="numbers">
   <div class="wrap">
-    <div class="num"><b>10</b><span>serviços em Docker Compose</span></div>
+    <div class="num"><b>10</b><span>containers na media-stack, mais o AdGuard</span></div>
     <div class="num"><b>~57%</b><span>das consultas DNS da rede bloqueadas</span></div>
-    <div class="num"><b>1</b><span>script Bash recria tudo do zero</span></div>
+    <div class="num"><b>1</b><span>script Bash (v7) recria tudo do zero</span></div>
     <div class="num"><b>2008</b><span>ano da placa-mãe que sustenta isso</span></div>
   </div>
 </div>
@@ -135,63 +142,369 @@
   </div>
 </section>
 
-<section id="construcao" class="build">
+<section id="hardware">
   <div class="wrap">
     <div class="head">
-      <span class="eyebrow">Construção</span>
-      <h2>Da bancada ao primeiro login.</h2>
-      <p>O projeto começou com o que havia disponível, e o hardware moldou várias decisões.</p>
+      <span class="eyebrow">Hardware</span>
+      <h2>O que sobrou, e o que isso decide.</h2>
+      <p>Hardware antigo muda as escolhas de software. Sem transcodificação por GPU, por exemplo, os arquivos precisam tocar direto nas TVs, e o Jellyfin fica em 720p ou 1080p.</p>
     </div>
-    <ol class="timeline">
-      <li>
-        <div class="txt">
-          <span class="when">Fase 1 · Peças</span>
-          <h3>Hardware que sobrou</h3>
-          <p>Placa Gigabyte GA-EQ45M-S2, Core 2 Quad Q6600, fonte de 300 W e HDs reaproveitados. A fonte tem só dois conectores SATA, o que já definiu quantos discos cabem.</p>
-        </div>
-        <div class="photos">
-          <img src="img/bancada.jpg" alt="Bancada com peças e HDs" loading="lazy">
-          <img src="img/hds.jpg" alt="HDs de 3,5 e 2,5 polegadas" loading="lazy">
-          <img src="img/fonte-sata.jpg" alt="Cabo SATA da fonte com dois conectores" loading="lazy">
-          <img src="img/nobreak.jpg" alt="Nobreak pesquisado para o servidor" loading="lazy">
-        </div>
-      </li>
-      <li>
-        <div class="txt">
-          <span class="when">Fase 2 · Sistema</span>
-          <h3>Debian 13 sem ambiente gráfico</h3>
-          <p>Pendrive com Ventoy, instalação mínima com SSH e CasaOS por cima para ter painel web e terminal no navegador. Menos pacotes, menos memória gasta.</p>
-        </div>
-        <div class="photos">
-          <img src="img/ventoy.jpg" alt="Menu do Ventoy no boot" loading="lazy">
-          <img src="img/debian-menu.jpg" alt="Instalador do Debian 13" loading="lazy">
-        </div>
-      </li>
-      <li>
-        <div class="txt">
-          <span class="when">Fase 3 · Automação</span>
-          <h3>Um script que recria tudo</h3>
-          <p>O script de provisionamento cria as pastas, gera o Compose, valida a configuração da VPN e deixa os segredos fora do código. Já está na versão 7, depois de várias rodadas de bugs reais.</p>
-        </div>
-        <div class="photos one">
-          <img src="img/casaos-painel.jpg" alt="Painel do CasaOS" loading="lazy">
-        </div>
-      </li>
-    </ol>
+    <div class="tbl"><table>
+      <thead><tr><th>Peça</th><th>Modelo</th><th>O que isso implica</th></tr></thead>
+      <tbody>
+        <tr><td>Placa-mãe</td><td>Gigabyte GA-EQ45M-S2 (LGA775)</td><td>SATA 3 Gb/s e USB 2.0. Sem gabinete, ligada pelos pinos PWR/RST.</td></tr>
+        <tr><td>Processador</td><td>Core 2 Quad Q6600</td><td>4 núcleos de 2007, sem GPU potente. Nada de 4K nem transcodificação pesada.</td></tr>
+        <tr><td>Memória</td><td>Cerca de 6 GB</td><td>Limita o que roda junto. Por isso nada de VMs neste servidor.</td></tr>
+        <tr><td>Fonte</td><td>Seasonic 300 W (80 Plus)</td><td>Só 2 conectores SATA no cabo. Mais discos pedem adaptador Molex para SATA.</td></tr>
+        <tr><td>Armazenamento</td><td>HD externo USB (provisório)</td><td>Sem alimentação própria, é suspeito de derrubar a placa. Migração para HDs SATA internos planejada.</td></tr>
+        <tr><td>Energia</td><td>Nobreak (planejado)</td><td>Com o DNS da casa no servidor, uma queda de luz derruba a internet de todos.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="gal" style="margin-top:20px">
+      <figure><img src="img/bancada.jpg" alt="Bancada com peças e HDs" loading="lazy"><figcaption>Bancada com as peças disponíveis.</figcaption></figure>
+      <figure><img src="img/hds.jpg" alt="HDs de 3,5 e 2,5 polegadas" loading="lazy"><figcaption>HDs de 3,5" e 2,5" avaliados.</figcaption></figure>
+      <figure><img src="img/fonte-etiqueta.jpg" alt="Etiqueta da fonte" loading="lazy"><figcaption>Fonte de 300 W, selo 80 Plus.</figcaption></figure>
+      <figure><img src="img/fonte.jpg" alt="Cabos da fonte" loading="lazy"><figcaption>Cabos da fonte: Molex e SATA.</figcaption></figure>
+      <figure><img src="img/fonte-sata.jpg" alt="Cabo SATA com dois conectores" loading="lazy"><figcaption>Só dois conectores SATA no mesmo cabo.</figcaption></figure>
+      <figure><img src="img/nobreak.jpg" alt="Nobreak pesquisado" loading="lazy"><figcaption>Nobreak pesquisado para proteger o servidor.</figcaption></figure>
+    </div>
   </div>
 </section>
 
-<section id="operacao">
+<section id="debian" class="build">
   <div class="wrap">
     <div class="head">
-      <span class="eyebrow">Em operação</span>
-      <h2>O DNS da casa, funcionando.</h2>
-      <p>Cerca de 57% das consultas bloqueadas, com estatísticas por aparelho e teste de resolução comprovando o bloqueio.</p>
+      <span class="eyebrow">Sistema operacional</span>
+      <h2>Da ISO do Debian ao primeiro login.</h2>
+      <p>O servidor roda Debian 13 (trixie) sem ambiente gráfico, com o CasaOS por cima só para ter painel web e terminal no navegador. Se o CasaOS parasse de evoluir, o Debian com Docker continuaria funcionando.</p>
     </div>
-    <div class="ops">
-      <figure><img src="img/adguard-funcionando.jpg" alt="Painel do AdGuard com estatísticas" loading="lazy"><figcaption>Painel com as consultas bloqueadas.</figcaption></figure>
-      <figure><img src="img/adguard-clientes.jpg" alt="Consultas por aparelho" loading="lazy"><figcaption>Consultas por aparelho da rede.</figcaption></figure>
-      <figure><img src="img/adguard-nslookup.jpg" alt="Teste de bloqueio com nslookup" loading="lazy"><figcaption>Teste: o domínio de anúncios resolve para 0.0.0.0.</figcaption></figure>
+
+    <div class="dl">
+      <div>
+        <h3>ISO do Debian 13 (netinst, amd64)</h3>
+        <p>Imagem pequena, de cerca de 750 MB, que baixa o resto durante a instalação (precisa de internet por cabo). A ISO é distribuída pelo próprio projeto Debian, por isso o link leva ao site oficial, sempre com a versão mais recente.</p>
+      </div>
+      <div class="btns">
+        <a class="btn primary" href="https://www.debian.org/download">Baixar no debian.org</a>
+        <a class="btn" href="https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/">Todas as imagens e SHA512SUMS</a>
+      </div>
+    </div>
+
+    <div class="split" style="margin-top:32px">
+      <div>
+        <h3 class="sub-h" style="margin-top:0">Passo a passo</h3>
+        <ol class="steps-n">
+          <li><b>Baixe a ISO e confira o checksum</b>Compare o hash do arquivo com o do <code>SHA512SUMS</code> oficial. Assim você sabe que ela não veio corrompida.</li>
+          <li><b>Prepare o pendrive com Ventoy</b>O Ventoy permite deixar várias ISOs no mesmo pendrive: é só copiar o arquivo <code>.iso</code> para ele. Basta um pendrive de 8 GB.</li>
+          <li><b>Dê boot pelo pendrive</b>Na BIOS escolha o pendrive. Em placas antigas, o modo Legacy pode travar no ISOLINUX. Se acontecer, tente outro modo de boot.</li>
+          <li><b>Instale em modo texto ou gráfico</b>Hostname <code>servidor-casa</code> e um usuário comum com sudo.</li>
+          <li><b>Particione o disco certo</b>Na tela de particionamento, escolha o disco interno. O pendrive aparece na lista (como "VentoyPart") e escolhê-lo por engano é erro comum.</li>
+          <li><b>Software mínimo</b>Marque só "servidor SSH" e "utilitários padrão do sistema". Nada de ambiente gráfico.</li>
+          <li><b>Instale o CasaOS</b>Depois do primeiro login, rode o comando ao lado.</li>
+        </ol>
+      </div>
+      <div class="stack">
+        <div class="code"><span class="lbl">Conferir o hash (Windows PowerShell)</span><pre>Get-FileHash .\debian-13*-amd64-netinst.iso -Algorithm SHA512</pre><button>Copiar</button></div>
+        <div class="code"><span class="lbl">Conferir o hash (Linux)</span><pre>sha512sum debian-13*-amd64-netinst.iso</pre><button>Copiar</button></div>
+        <div class="code"><span class="lbl">Instalar o CasaOS</span><pre>curl -fsSL https://get.casaos.io | sudo bash</pre><button>Copiar</button></div>
+        <div class="code"><span class="lbl">Instalar o Docker (se ainda não houver)</span><pre>curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker $USER</pre><button>Copiar</button></div>
+        <p class="lede" style="font-size:.9rem">Ventoy: <a href="https://www.ventoy.net">ventoy.net</a>. O CasaOS instala o Docker sozinho, e o segundo bloco serve para quem for sem ele.</p>
+      </div>
+    </div>
+
+    <div class="gal" style="margin-top:28px">
+      <figure><img src="img/ventoy.jpg" alt="Menu do Ventoy no boot" loading="lazy"><figcaption>Boot pelo pendrive com Ventoy.</figcaption></figure>
+      <figure><img src="img/debian-menu.jpg" alt="Instalador do Debian 13" loading="lazy"><figcaption>Menu do instalador do Debian 13.</figcaption></figure>
+      <figure><img src="img/debian-particao.jpg" alt="Particionamento do disco" loading="lazy"><figcaption>Particionamento: atenção ao disco escolhido.</figcaption></figure>
+      <figure><img src="img/casaos-painel.jpg" alt="Painel do CasaOS" loading="lazy"><figcaption>Painel do CasaOS depois da instalação.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="v7">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Media-stack v7</span>
+      <h2>Um script que recria a stack inteira.</h2>
+      <p>Em vez de clicar em cada serviço, o script cria as pastas, gera os arquivos do Docker Compose, configura a VPN e sobe tudo. Está na versão 7, depois de várias rodadas de bugs reais.</p>
+    </div>
+
+    <div class="dl">
+      <div>
+        <h3>setup-media-stack-v7.sh</h3>
+        <p>Bash, idempotente e interativo. Rode como usuário comum (o script usa sudo só quando precisa). Leia o arquivo antes de executar.</p>
+      </div>
+      <div class="btns">
+        <a class="btn primary" href="scripts/setup-media-stack-v7.sh" download>Baixar o script</a>
+        <a class="btn" href="scripts/setup-media-stack-v7.sh">Ver o código</a>
+      </div>
+    </div>
+
+    <div class="split" style="margin-top:32px">
+      <div>
+        <h3 class="sub-h" style="margin-top:0">O que ele faz</h3>
+        <ul class="lede" style="display:grid;gap:8px;padding-left:1.2em;margin:0">
+          <li><b>Confere os pré-requisitos:</b> Docker e Compose 2.20 ou mais novo (o <code>include</code> exige isso). Recusa rodar como root.</li>
+          <li><b>Detecta a rede:</b> IP, sub-rede, UID/GID do usuário e se existe GPU em <code>/dev/dri</code> para o Jellyfin.</li>
+          <li><b>Faz perguntas com padrão:</b> Lidarr, Homepage, FlareSolverr, GPU e o tipo de VPN. Enter aceita o padrão.</li>
+          <li><b>Cria as pastas</b> com dono do usuário e permissão <code>2775</code> (setgid), sem mexer nos arquivos de mídia que já existem.</li>
+          <li><b>Guarda os segredos</b> em <code>vpn.env</code>, fora dos <code>.yml</code>.</li>
+          <li><b>Gera um <code>.yml</code> por serviço</b> e um <code>docker-compose.yml</code> raiz com <code>include</code>.</li>
+          <li><b>Valida</b> com <code>docker compose config</code> e sobe com <code>up -d --remove-orphans</code>.</li>
+          <li><b>Ajusta o cliente de download:</b> salva em <code>/data/torrents</code>, para de semear no ratio 1 ou após 24 h, com senha fixa opcional.</li>
+          <li><b>Pode rodar de novo</b> para mudar escolhas, sem apagar a biblioteca.</li>
+        </ul>
+      </div>
+      <div class="stack">
+        <div class="code"><span class="lbl">Usar</span><pre>cp setup-media-stack-v7.sh ~/setup.sh
+sed -i 's/\r$//' ~/setup.sh   # remove CRLF se veio do Windows
+bash ~/setup.sh</pre><button>Copiar</button></div>
+        <pre class="tree"><span class="c"># estrutura criada em /data</span>
+/data
+├── torrents/        <span class="c"># área de download</span>
+│   ├── movies/  tv/  music/
+├── media/           <span class="c"># o que o Jellyfin lê</span>
+│   ├── movies/  tv/  music/
+├── config/          <span class="c"># uma pasta por serviço</span>
+├── cache/jellyfin/
+└── media-stack/
+    ├── docker-compose.yml
+    ├── services/*.yml
+    └── vpn.env      <span class="c"># modo 600, nunca no Git</span></pre>
+      </div>
+    </div>
+
+    <h3 class="sub-h">Os 10 containers</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Serviço</th><th>Função</th><th>Porta</th></tr></thead>
+      <tbody>
+        <tr><td>Jellyfin</td><td>Servidor de mídia: filmes, séries e música</td><td><code>8096</code></td></tr>
+        <tr><td>Seerr</td><td>Interface de pedidos, com login pelo Jellyfin</td><td><code>5055</code></td></tr>
+        <tr><td>Radarr</td><td>Gerencia filmes e organiza os arquivos</td><td><code>7878</code></td></tr>
+        <tr><td>Sonarr</td><td>Gerencia séries</td><td><code>8989</code></td></tr>
+        <tr><td>Lidarr</td><td>Gerencia música (opcional)</td><td><code>8686</code></td></tr>
+        <tr><td>Prowlarr</td><td>Centraliza as fontes de busca e sincroniza com os demais</td><td><code>9696</code></td></tr>
+        <tr><td>qBittorrent</td><td>Cliente de download, sempre dentro da VPN</td><td><code>8080</code> (via gluetun)</td></tr>
+        <tr><td>gluetun</td><td>Container da VPN WireGuard</td><td>sem porta própria</td></tr>
+        <tr><td>FlareSolverr</td><td>Resolve desafios de proteção de algumas fontes (opcional)</td><td>interna</td></tr>
+        <tr><td>Homepage</td><td>Painel com atalhos e estado dos serviços (opcional)</td><td><code>3000</code></td></tr>
+      </tbody>
+    </table></div>
+    <p class="lede" style="margin-top:12px">O AdGuard Home roda à parte, pelo CasaOS, na porta <code>8083</code>. Use apenas conteúdo que você tem direito de ter: o script automatiza a logística, não a licença.</p>
+
+    <h3 class="sub-h">Preferir versões dubladas</h3>
+    <p class="lede">No Radarr e no Sonarr usei dois Custom Formats separados, um por idioma e outro por padrão no título (regex), cada um com pontuação 100 no perfil de qualidade. A lição foi de lógica: condições de tipos diferentes dentro do mesmo formato são combinadas com <b>E</b>, e quase nenhum release atendia às duas. Separar em dois formatos virou um <b>OU</b>.</p>
+    <div class="code" style="margin-top:12px"><span class="lbl">Regex do segundo formato</span><pre>\b(dual|dublado|dub|pt-?br|nacional)\b</pre><button>Copiar</button></div>
+
+    <h3 class="sub-h">Comandos do dia a dia</h3>
+    <div class="split">
+      <div class="code"><span class="lbl">Estado de tudo</span><pre>sudo docker ps --format "table {{.Names}}\t{{.Status}}"</pre><button>Copiar</button></div>
+      <div class="code"><span class="lbl">Atualizar a stack</span><pre>cd /data/media-stack
+sudo docker compose pull
+sudo docker compose up -d</pre><button>Copiar</button></div>
+      <div class="code"><span class="lbl">Reset completo (os dados ficam)</span><pre>cd /data/media-stack
+sudo docker compose down
+sudo docker compose up -d</pre><button>Copiar</button></div>
+      <div class="code"><span class="lbl">Log de um serviço</span><pre>sudo docker logs --tail 50 &lt;servico&gt;</pre><button>Copiar</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="vpn" style="background:var(--bg2);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">VPN e isolamento</span>
+      <h2>O download só sai pela VPS.</h2>
+      <p>O cliente de download não tem rota própria para a internet. Ele usa a pilha de rede do container da VPN, e a VPN é um túnel WireGuard até uma VPS alugada.</p>
+    </div>
+    <div class="split">
+      <div>
+        <ul class="lede" style="display:grid;gap:10px;padding-left:1.2em;margin:0">
+          <li><b>gluetun:</b> container que mantém o túnel WireGuard. O qBittorrent usa <code>network_mode: service:gluetun</code>, ou seja, compartilha a rede dele.</li>
+          <li><b>Kill switch por construção:</b> se o túnel cair, o cliente fica sem rede em vez de vazar pelo IP de casa.</li>
+          <li><b>Descoberta entre containers:</b> Radarr, Sonarr e Lidarr falam com ele pelo nome <code>gluetun</code>, porta 8080.</li>
+          <li><b>VPS própria no lugar de VPN comercial:</b> uma VPS que já era paga virou a saída do túnel, com o WireGuard instalado do lado dela por script.</li>
+          <li><b>Sem porta aberta na VPS</b> para melhorar o envio: o ganho é pequeno e o risco é maior.</li>
+        </ul>
+        <div class="warn" style="margin-top:16px"><b>Limites honestos</b>A VPN esconde o IP de casa dos outros pontos da rede, mas a VPS está no meu nome: não é anonimato. Reclamações de direitos autorais chegam ao provedor da VPS, que pode advertir ou suspender o servidor. E a VPN não torna legal um conteúdo que não se tem o direito de baixar.</div>
+      </div>
+      <div class="stack">
+        <div class="code"><span class="lbl">Conferir o IP de saída (deve ser o da VPS)</span><pre>sudo docker exec gluetun wget -qO- https://ipinfo.io/ip</pre><button>Copiar</button></div>
+        <div class="code"><span class="lbl">Se o download perder a rede depois de uma queda</span><pre>sudo docker restart qbittorrent</pre><button>Copiar</button></div>
+        <p class="lede" style="font-size:.92rem">Depois de um desligamento brusco, o qBittorrent pode subir antes de o gluetun ficar <code>healthy</code>. Aparece "Connection refused (gluetun:8080)" no Radarr. O reinício resolve, e o script de recuperação (abaixo) faz isso sozinho.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="dns">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">DNS da rede</span>
+      <h2>AdGuard Home como DNS da casa inteira.</h2>
+      <p>O roteador entrega o IP do servidor como DNS pelo DHCP. Qualquer aparelho que entra na rede passa a ser filtrado, sem instalar nada.</p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Decisão</th><th>Escolha</th><th>Motivo</th></tr></thead>
+      <tbody>
+        <tr><td>Upstream</td><td>Cloudflare e Quad9 por DoH</td><td>Consulta criptografada até o provedor de DNS.</td></tr>
+        <tr><td>Modo</td><td>Solicitações em paralelo</td><td>Usa a resposta mais rápida.</td></tr>
+        <tr><td>Fallback</td><td>1.1.1.1 e 9.9.9.9</td><td>Resolve se os upstreams DoH falharem.</td></tr>
+        <tr><td>Bootstrap</td><td>IPs públicos</td><td>Necessário para resolver os próprios endereços DoH.</td></tr>
+        <tr><td>Listas</td><td>AdGuard DNS filter + HaGeZi Normal</td><td>Perfis mais agressivos quebram sites legítimos.</td></tr>
+        <tr><td>Porta do painel</td><td>8083 no host, 80 no container</td><td>A 3000 só vale durante o assistente inicial.</td></tr>
+      </tbody>
+    </table></div>
+    <h3 class="sub-h">Roteador e clientes</h3>
+    <ol class="steps-n">
+      <li><b>Reserva de IP no DHCP</b>O servidor nunca muda de endereço, porque o DNS de todos aponta para ele.</li>
+      <li><b>Servidor DNS específico no DHCP</b>Com o IP do servidor, sem DNS público como segundo, para os aparelhos não escaparem do filtro.</li>
+      <li><b>Plano de contingência</b>A mesma opção desabilitada devolve o DNS da operadora em um clique. Foi preciso usá-la.</li>
+      <li><b>Clientes</b>O "DNS seguro" do Chrome e o "DNS privado" do Android ignoram o DNS da rede e precisam ficar desligados.</li>
+    </ol>
+    <div class="gal" style="margin-top:24px">
+      <figure><img src="img/adguard-wizard.jpg" alt="Assistente inicial" loading="lazy"><figcaption>Assistente inicial do AdGuard.</figcaption></figure>
+      <figure><img src="img/adguard-upstream.jpg" alt="Upstreams DoH" loading="lazy"><figcaption>Servidores upstream DoH.</figcaption></figure>
+      <figure><img src="img/adguard-fallback.jpg" alt="Modo paralelo e fallback" loading="lazy"><figcaption>Modo paralelo e fallback.</figcaption></figure>
+      <figure><img src="img/adguard-listas.jpg" alt="Listas ativas" loading="lazy"><figcaption>Listas de bloqueio ativas.</figcaption></figure>
+      <figure><img src="img/adguard-nslookup.jpg" alt="Teste com nslookup" loading="lazy"><figcaption>Teste: domínio de anúncios vira 0.0.0.0.</figcaption></figure>
+      <figure><img src="img/adguard-funcionando.jpg" alt="Estatísticas" loading="lazy"><figcaption>Em operação: ~57% bloqueado.</figcaption></figure>
+      <figure><img src="img/adguard-clientes.jpg" alt="Consultas por aparelho" loading="lazy"><figcaption>Consultas por aparelho.</figcaption></figure>
+      <figure><img src="img/chrome-dns-seguro.jpg" alt="DNS seguro do Chrome" loading="lazy"><figcaption>Chrome: "DNS seguro" desligado.</figcaption></figure>
+    </div>
+    <div class="code" style="margin-top:16px"><span class="lbl">Testar o bloqueio (Windows)</span><pre>nslookup doubleclick.net &lt;IP-DO-SERVIDOR&gt;</pre><button>Copiar</button></div>
+  </div>
+</section>
+
+<section id="roadmap" style="background:var(--bg2);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Fotos e acesso remoto</span>
+      <h2>Immich e Tailscale, já em uso.</h2>
+      <p>Além da media-stack, o servidor guarda as fotos da casa e dá acesso de fora sem abrir porta no roteador. Os dois funcionam bem no dia a dia.</p>
+    </div>
+    <div class="road">
+      <article class="card">
+        <h3>Immich <span class="badge on">Em uso</span></h3>
+        <p>Backup de fotos e vídeos do celular, no lugar do Google Fotos, com app para Android e iOS e tudo guardado em casa.</p>
+        <ul>
+          <li>Roda em Docker, ao lado dos outros serviços do servidor.</li>
+          <li>O app do celular envia as fotos para o servidor, e elas ficam na linha do tempo, nos álbuns e na busca.</li>
+          <li>Funciona dentro do limite de um hardware de 2008, o que mostra que a stack é leve o bastante para isso.</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h3>Tailscale <span class="badge on">Em uso</span></h3>
+        <p>Acesso remoto ao servidor sem abrir porta no roteador e sem depender de IP público (funciona mesmo atrás de CGNAT).</p>
+        <ul>
+          <li>Só os aparelhos logados na minha conta enxergam os serviços. Nada fica exposto à internet.</li>
+          <li>Com o app no celular, os serviços do servidor ficam acessíveis fora de casa, como se eu estivesse no Wi-Fi.</li>
+          <li><b>Limites:</b> cada aparelho precisa do app (TVs Samsung e LG não têm) e o acesso só funciona com o servidor ligado.</li>
+        </ul>
+      </article>
+    </div>
+
+    <h3 class="sub-h">O que ainda falta</h3>
+    <div class="road">
+      <article class="card">
+        <h3>Nginx Proxy Manager <span class="badge plan">Planejado</span></h3>
+        <p>Endereços amigáveis na rede local, como <code>jellyfin.casa.home.arpa</code>, em vez de IP e porta. O domínio <code>.home.arpa</code> é o padrão para redes domésticas, e evita o <code>.local</code>, que conflita com mDNS.</p>
+      </article>
+      <article class="card">
+        <h3>Energia e disco <span class="badge plan">Planejado</span></h3>
+        <ul>
+          <li>HDs SATA internos no lugar do HD USB.</li>
+          <li>Nobreak com NUT para desligar o servidor com segurança quando a bateria acabar.</li>
+          <li>Backup 3-2-1 com Duplicati, usando a VPS como destino fora de casa.</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h3>Monitoramento <span class="badge plan">Planejado</span></h3>
+        <ul>
+          <li>Celular antigo como "sentinela": painel na parede e alertas por Telegram.</li>
+          <li>Healthchecks.io como vigia externo, que avisa se a internet ou a energia da casa cair.</li>
+          <li>Acompanhar temperatura e SMART dos discos.</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h3>Já funcionando <span class="badge on">Em uso</span></h3>
+        <ul>
+          <li>Media-stack v7 com os 10 containers.</li>
+          <li>VPN WireGuard com gluetun.</li>
+          <li>AdGuard Home como DNS da casa.</li>
+          <li>Immich e Tailscale.</li>
+          <li>Recuperação automática da stack.</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="incidentes">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Incidentes</span>
+      <h2>O que quebrou e como foi resolvido.</h2>
+      <p>A parte que mais ensinou. Cada caso virou um passo ou uma regra nova na documentação.</p>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Sintoma</th><th>Causa</th><th>Solução e regra nova</th></tr></thead>
+      <tbody>
+        <tr><td>Casa sem internet depois de reiniciar o roteador</td><td>O DNS da casa depende do servidor e o roteador subiu antes</td><td>Desabilitar o "DNS específico" no roteador. Contingência escrita e nobreak planejado.</td></tr>
+        <tr><td>Script com <code>$'\r': comando não encontrado</code></td><td>Arquivo salvo no Windows, com CRLF</td><td><code>sed -i 's/\r$//' arquivo.sh</code>, agora no passo de uso.</td></tr>
+        <tr><td>Painel do AdGuard recusando conexão</td><td>Porta 3000 só vale no assistente. O painel final usa a 80 do container, sem mapeamento</td><td>Mapear 8083 do host para a 80 do container.</td></tr>
+        <tr><td>Upstream DoH inválido</td><td>Um "s" a mais em <code>dns-query</code></td><td>Testar com <code>nslookup</code> em vez de confiar que salvou.</td></tr>
+        <tr><td>Download com erro</td><td>Caminho padrão <code>/downloads</code> não existe no container</td><td>Padrão <code>/data/torrents</code> com gerenciamento automático. O script v7 grava isso.</td></tr>
+        <tr><td>Três desligamentos súbitos em um dia</td><td>Suspeita: HD USB sem alimentação própria derrubando a placa</td><td>Diagnóstico por eliminação (veja abaixo). Solução definitiva: HD interno SATA.</td></tr>
+        <tr><td><code>conflicting options: hostname and the network mode</code></td><td>O painel do CasaOS reescreveu o Compose e adicionou <code>hostname</code> a cada serviço</td><td>Backup, remoção cirúrgica da linha e <code>up -d</code>. A stack é gerenciada só por Compose.</td></tr>
+        <tr><td>"Connection refused (gluetun:8080)" depois de uma queda</td><td>O cliente de download subiu antes da VPN ficar saudável</td><td>Reiniciar só o cliente. Depois automatizado pelo timer.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 class="sub-h">Diagnóstico dos desligamentos</h3>
+    <ol class="steps-n">
+      <li><b>Alguém mandou desligar?</b><code>last -x shutdown reboot</code> não mostrou nenhuma linha de <code>shutdown</code>, só sessões terminadas em <code>crash</code>.</li>
+      <li><b>O log aponta erro?</b><code>journalctl -b -1 | tail</code> terminava no meio de mensagens normais, sem kernel panic. Parada abrupta, típica de falta de energia.</li>
+      <li><b>Foi calor?</b><code>sensors</code> mostrou 43 a 45 °C. Descartado.</li>
+      <li><b>Foi a energia da casa?</b> O PC principal, na mesma tomada, não desligou. Menos provável.</li>
+      <li><b>Hipótese e teste:</b> o HD USB, alimentado só pela porta USB 2.0, derruba a tensão ao girar. Desconectar o disco e observar por 24 horas, mudando uma variável por vez.</li>
+    </ol>
+
+    <h3 class="sub-h">Recuperação automática</h3>
+    <p class="lede">Um script confere a stack no boot e a cada 5 minutos. Ele não religa um servidor desligado, e para isso serve a opção <code>AC BACK Function › Full-On</code> da BIOS. Ele traz os containers de volta e reinicia o cliente de download quando a VPN demora.</p>
+    <div class="split" style="margin-top:14px">
+      <div class="code"><span class="lbl">/usr/local/bin/media-heal.sh</span><pre>#!/bin/bash
+exec &gt;&gt;/var/log/media-heal.log 2&gt;&amp;1
+echo "=== $(date '+%F %T') ==="
+cd /data/media-stack || exit 1
+for i in $(seq 1 24); do
+  systemctl is-active --quiet docker &amp;&amp; break; sleep 5
+done
+docker compose up -d
+for i in $(seq 1 24); do
+  [ "$(docker inspect -f '{{.State.Health.Status}}' gluetun 2&gt;/dev/null)" = healthy ] &amp;&amp; break
+  sleep 5
+done
+if [ "$(docker inspect -f '{{.State.Health.Status}}' gluetun 2&gt;/dev/null)" = healthy ]; then
+  if ! curl -s -o /dev/null -m 5 http://127.0.0.1:8080; then
+    echo "qbittorrent sem resposta: reiniciando"
+    docker restart qbittorrent
+  fi
+else
+  echo "gluetun nao ficou healthy"
+fi</pre><button>Copiar</button></div>
+      <div class="stack">
+        <div class="code"><span class="lbl">media-heal.timer</span><pre>[Unit]
+Description=media-heal
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=5min
+[Install]
+WantedBy=timers.target</pre><button>Copiar</button></div>
+        <div class="code"><span class="lbl">Reinício automático em travamento</span><pre>echo 'kernel.panic=10' | sudo tee /etc/sysctl.d/99-autoreboot.conf
+printf '[Manager]\nRuntimeWatchdogSec=30\n' | sudo tee /etc/systemd/system.conf.d/watchdog.conf</pre><button>Copiar</button></div>
+      </div>
     </div>
   </div>
 </section>
@@ -203,7 +516,7 @@
       <h2>O que roda por baixo.</h2>
     </div>
     <div class="chips">
-      <span>Debian 13</span><span>CasaOS</span><span>Docker Compose</span><span>WireGuard</span><span>gluetun</span><span>AdGuard Home</span><span>Jellyfin</span><span>systemd</span><span>Bash</span><span>DoH</span>
+      <span>Debian 13</span><span>CasaOS</span><span>Docker Compose</span><span>WireGuard</span><span>gluetun</span><span>AdGuard Home</span><span>Jellyfin</span><span>Seerr</span><span>Radarr · Sonarr · Lidarr</span><span>Prowlarr</span><span>systemd</span><span>Bash</span><span>DoH</span><span>Ventoy</span><span>Immich</span><span>Tailscale</span>
     </div>
   </div>
 </section>
@@ -215,6 +528,7 @@
       <p>O repositório tem o script de instalação e o estudo de caso completo, incluindo o que quebrou e como foi diagnosticado.</p>
       <div class="cta">
         <a class="btn primary" href="https://github.com/Vitor-Calixto">Abrir no GitHub</a>
+        <a class="btn" href="scripts/setup-media-stack-v7.sh" download>Baixar o script v7</a>
         <a class="btn" href="#topo">Voltar ao topo</a>
       </div>
     </div>
@@ -230,5 +544,15 @@
   </div>
 </footer>
 
+<script>
+document.querySelectorAll('.code button').forEach(function(b){
+  b.addEventListener('click', async function(){
+    var t = b.parentElement.querySelector('pre').textContent;
+    try { await navigator.clipboard.writeText(t); b.textContent = 'Copiado'; }
+    catch(e){ b.textContent = 'Selecione'; }
+    setTimeout(function(){ b.textContent = 'Copiar'; }, 1600);
+  });
+});
+</script>
 </body>
 </html>

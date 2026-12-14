@@ -141,3 +141,54 @@ footer.site .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-bet
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
+
+/* ===== Expansão: seções detalhadas ===== */
+.sub-h{font:800 1.35rem var(--display);margin:34px 0 12px}
+.lede{color:var(--muted);max-width:68ch}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.94rem}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 .74rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--bg2)}
+tr:last-child td{border-bottom:0}
+td code,p code,li code{background:color-mix(in srgb,var(--ink) 9%,transparent);padding:1px 6px;border-radius:5px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.stack{display:grid;gap:16px}
+.dl{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--accent);border-radius:16px;padding:22px 24px}
+.dl h3{font-size:1.25rem;margin-bottom:4px}.dl p{color:var(--muted);font-size:.95rem;max-width:56ch}
+.dl .btns{display:flex;flex-wrap:wrap;gap:10px}
+.code{position:relative;background:#0f0d0b;color:#efe9df;border:1px solid var(--line);border-radius:12px}
+.code .lbl{display:block;padding:10px 16px 0;font:600 .7rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#a79f92}
+.code pre{margin:0;padding:12px 16px 14px;padding-right:90px;overflow-x:auto;font:.84rem/1.6 var(--mono);white-space:pre}
+.code button{position:absolute;top:8px;right:8px;padding:5px 10px;border-radius:6px;border:1px solid #3a342d;background:#241f1a;color:#efe9df;font:500 .76rem var(--body);cursor:pointer}
+.code button:hover{background:#2f2922}
+.tree{background:#0f0d0b;color:#efe9df;border:1px solid var(--line);border-radius:12px;padding:16px 18px;font:.84rem/1.7 var(--mono);overflow-x:auto;white-space:pre;margin:0}
+.tree .c{color:#a79f92}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font:600 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line)}
+.badge.on{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
+.badge.plan{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.road{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.road .card h3{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.road ul{margin:10px 0 0;padding-left:1.2em;color:var(--muted);font-size:.96rem;display:grid;gap:4px}
+.warn{border-left:4px solid var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);padding:12px 16px;border-radius:0 10px 10px 0;max-width:72ch;font-size:.95rem}
+.warn b{display:block;margin-bottom:2px}
+.steps-n{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:n}
+.steps-n li{position:relative;padding-left:46px;counter-increment:n}
+.steps-n li::before{content:counter(n);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font:700 .9rem/32px var(--mono);text-align:center}
+.steps-n b{display:block}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.gal figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.gal img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#0d0b09}
+.gal figcaption{padding:9px 12px;font-size:.86rem;color:var(--muted)}
+.top nav.long{gap:16px;font-size:.9rem}
+@media (max-width:900px){
+  .split,.road{grid-template-columns:1fr}
+  .top .wrap{flex-wrap:wrap;height:auto;padding-top:10px;padding-bottom:6px;row-gap:6px}
+  .top nav,.top nav.long{display:flex;order:3;width:100%;overflow-x:auto;white-space:nowrap;gap:18px;padding:6px 0 8px;margin-left:0}
+  .top .btn{margin-left:auto}
+  html{scroll-padding-top:110px}
+}
+
+/* correção de overflow: filhos de grid precisam poder encolher */
+.split>*,.stack>*,.feat>*,.road>*{min-width:0}
+.stack{grid-template-columns:minmax(0,1fr)}
+.code,.tree,.tbl{max-width:100%}
